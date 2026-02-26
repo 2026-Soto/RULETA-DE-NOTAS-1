@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🚀 Misión Espacial Musical</title>
+
+<style>
+body{
+    margin:0;
+    font-family: Arial, sans-serif;
+    text-align:center;
+    color:white;
+    background: radial-gradient(circle at top, #1b2735, #090a0f);
+    overflow-x:hidden;
+}
+
+/* Estrellas */
+body::before{
+    content:"";
+    position:fixed;
+    width:100%;
+    height:100%;
+    background-image: radial-gradient(white 1px, transparent 1px);
+    background-size:40px 40px;
+    opacity:0.2;
+    z-index:-2;
+}
+
+/* Planetas animados */
+.planeta{
+    position:fixed;
+    border-radius:50%;
+    opacity:0.4;
+    animation: flotar 20s linear infinite;
+}
+
+.planeta1{ width:80px; height:80px; background:#ff9800; top:10%; left:5%; }
+.planeta2{ width:120px; height:120px; background:#3f51b5; bottom:15%; right:5%; animation-duration:30s; }
+
+@keyframes flotar{
+    0%{ transform:translateY(0px); }
+    50%{ transform:translateY(-40px); }
+    100%{ transform:translateY(0px); }
+}
+
+h1{ margin-top:15px; }
+
+#contenedor{
+    padding:10px;
+    max-width:600px;
+    margin:auto;
+}
+
+input{
+    padding:8px;
+    border-radius:6px;
+    border:none;
+    margin:5px;
+}
+
+#dado{
+    width:150px;
+    height:150px;
+    margin:15px auto;
+    border-radius:20px;
+    border:3px solid white;
+    background:white;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition: transform 0.6s;
+}
+
+#notaImagen{ width:110px; }
+
+button{
+    padding:10px;
+    margin:5px;
+    font-size:15px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.girar{ background:#ff9800; color:white; }
+
+.opcion{ background:#3f51b5; color:white; }
+
+.opcion:disabled{
+    opacity:0.5;
+    cursor:not-allowed;
+}
+
+#barraContenedor{
+    width:100%;
+    height:18px;
+    background:#444;
+    border-radius:10px;
+    margin-top:10px;
+}
+
+#barra{
+    height:100%;
+    width:0%;
+    background:#4caf50;
+    border-radius:10px;
+}
+
+#resultadoFinal{
+    margin-top:15px;
+    font-size:18px;
+    font-weight:bold;
+}
+
+@media (max-width:600px){
+    #dado{ width:120px; height:120px; }
+    #notaImagen{ width:90px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="planeta planeta1"></div>
+<div class="planeta planeta2"></div>
+
+<div id="contenedor">
+
+<h1>🚀 Misión Espacial Musical 🎵</h1>
+
+<input type="text" id="nombre" placeholder="Nombre del participante">
+
+<div id="dado">
+    <img id="notaImagen" src="">
+</div>
+
+<button class="girar" onclick="girar()">GIRAR</button>
+
+<div id="botonesNotas">
+    <button class="opcion" onclick="verificar('do')">Do</button>
+    <button class="opcion" onclick="verificar('re')">Re</button>
+    <button class="opcion" onclick="verificar('mi')">Mi</button>
+    <button class="opcion" onclick="verificar('fa')">Fa</button>
+    <button class="opcion" onclick="verificar('sol')">Sol</button>
+    <button class="opcion" onclick="verificar('la')">La</button>
+</div>
+
+<div id="barraContenedor">
+    <div id="barra"></div>
+</div>
+
+<p>Intentos: <span id="intentos">0</span>/5</p>
+<p>Puntaje: <span id="puntaje">0</span></p>
+<p id="mensaje"></p>
+
+<div id="resultadoFinal"></div>
+
+</div>
+
+<script>
+
+const notas = ["do","re","mi","fa","sol","la"];
+let notaActual = "";
+let puntaje = 0;
+let intentos = 0;
+const maxIntentos = 5;
+
+const sonidoCorrecto = new Audio("https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg");
+const sonidoIncorrecto = new Audio("https://actions.google.com/sounds/v1/cartoon/boing.ogg");
+
+function girar(){
+
+    if(intentos >= maxIntentos){
+        return;
+    }
+
+    habilitarBotones();
+
+    const dado = document.getElementById("dado");
+    dado.style.transform = "rotate(720deg)";
+
+    setTimeout(()=>{
+        dado.style.transform = "rotate(0deg)";
+        let indice = Math.floor(Math.random()*6);
+        notaActual = notas[indice];
+        document.getElementById("notaImagen").src = notaActual + ".png";
+        document.getElementById("mensaje").innerText = "";
+    },600);
+}
+
+function verificar(respuesta){
+
+    if(notaActual === "" || intentos >= maxIntentos){
+        return;
+    }
+
+    intentos++;
+
+    if(respuesta === notaActual){
+        puntaje += 20;
+        document.getElementById("mensaje").innerText = "🎉 ¡Correcto!";
+        document.getElementById("mensaje").style.color = "#4caf50";
+        sonidoCorrecto.play();
+    }else{
+        document.getElementById("mensaje").innerText =
+        "❌ Incorrecto. Era: " + notaActual.toUpperCase();
+        document.getElementById("mensaje").style.color = "#ff5252";
+        sonidoIncorrecto.play();
+    }
+
+    document.getElementById("puntaje").innerText = puntaje;
+    document.getElementById("intentos").innerText = intentos;
+    actualizarBarra();
+
+    notaActual = "";
+    deshabilitarBotones();
+
+    if(intentos === maxIntentos){
+        finalizarJuego();
+    }
+}
+
+function actualizarBarra(){
+    let porcentaje = (intentos / maxIntentos) * 100;
+    document.getElementById("barra").style.width = porcentaje + "%";
+}
+
+function finalizarJuego(){
+
+    let nombre = document.getElementById("nombre").value;
+    if(nombre === "") nombre = "Jugador";
+
+    document.getElementById("resultadoFinal").innerHTML =
+        "🌟 " + nombre + ", tu puntaje final es: " + puntaje + " puntos 🚀";
+
+    setTimeout(reiniciar, 5000);
+}
+
+function reiniciar(){
+    puntaje = 0;
+    intentos = 0;
+    notaActual = "";
+    document.getElementById("puntaje").innerText = 0;
+    document.getElementById("intentos").innerText = 0;
+    document.getElementById("barra").style.width = "0%";
+    document.getElementById("notaImagen").src = "";
+    document.getElementById("mensaje").innerText = "";
+    document.getElementById("resultadoFinal").innerText = "";
+    document.getElementById("nombre").value = "";
+    habilitarBotones();
+}
+
+function deshabilitarBotones(){
+    document.querySelectorAll(".opcion").forEach(btn=>{
+        btn.disabled = true;
+    });
+}
+
+function habilitarBotones(){
+    document.querySelectorAll(".opcion").forEach(btn=>{
+        btn.disabled = false;
+    });
+}
+
+</script>
+
+</body>
+</html>
